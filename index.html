@@ -722,6 +722,11 @@ body.wmode > .fixpanel:not([hidden]){display:grid!important}
 .fixlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .fixlist li{border:1px solid var(--rule);border-radius:10px;padding:10px 12px;font-size:14px;background:var(--paper)}
 .fixlist p{margin:4px 0;font-size:15px}
+/* Sticky top bar: tabs stay visible everywhere */
+.appbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;transition:box-shadow .2s}
+.appbar.scrolled{box-shadow:0 4px 14px rgba(16,24,40,.22)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:51;background:var(--accent)}
+html{scroll-padding-top:calc(var(--barh, 72px) + 12px)}
 /* Splash + byline */
 .splash-tag b{color:var(--accent);font-weight:800}
 .tourbrand{font-size:13.5px;color:var(--muted);display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px}
@@ -3481,6 +3486,17 @@ document.addEventListener('click', function(e){
   var id = 'gl-' + a.getAttribute('data-term');
   setTimeout(function(){ var t = document.getElementById(id); if (t){ var s = document.getElementById('glSearch'); if (s && s.value){ s.value = ''; s.dispatchEvent(new Event('input')); } t.scrollIntoView({block:'center'}); t.classList.add('glhit'); setTimeout(function(){ t.classList.remove('glhit'); }, 1600); } }, 60);
 });
+</script>
+<script>
+/* Keep jumps clear of the pinned top bar, and add a shadow once the page scrolls */
+(function(){
+  var bar = document.querySelector('.appbar'); if (!bar) return;
+  function measure(){ document.documentElement.style.setProperty('--barh', bar.offsetHeight + 'px'); }
+  measure(); window.addEventListener('resize', measure);
+  try { new ResizeObserver(measure).observe(bar); } catch(e){}
+  function shade(){ bar.classList.toggle('scrolled', window.scrollY > 4); }
+  shade(); window.addEventListener('scroll', shade, {passive: true});
+})();
 </script>
 
 </body>
